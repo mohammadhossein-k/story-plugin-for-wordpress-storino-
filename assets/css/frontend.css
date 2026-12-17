@@ -1,0 +1,568 @@
+/* ===========================================================
+   استوری‌نو (Storino) — Frontend
+   =========================================================== */
+.pls-stories{
+	--pls-accent: #FF7A3D;
+	--pls-size: 92px;
+	--pls-ring-thickness: 3px;
+	--pls-ring-gap: 3px;
+	--pls-ring-gap-color: #ffffff;
+	--pls-ring-solid: #FF7A3D;
+	--pls-ring-g1: #FF7A3D;
+	--pls-ring-g2: #FFD36E;
+	--pls-ring-g3: #FF5E9C;
+	--pls-title-spacing: 8px;
+	--pls-title-font-size: 12.5px;
+	--pls-list-width: 220px;
+	--pls-list-height: 64px;
+	--pls-list-avatar-size: 44px;
+	--pls-list-radius: 12px;
+	--pls-list-border-color: rgba(0,0,0,.15);
+	--pls-list-bg: #ffffff;
+	--pls-list-padding-right: 14px;
+	--pls-list-padding-left: 14px;
+	direction: rtl;
+	position: relative;
+	opacity: 0;
+	transition: opacity .35s ease;
+}
+.pls-stories.pls-widget-ready{
+	opacity: 1;
+}
+@media (prefers-reduced-motion: reduce){
+	.pls-stories{ transition:none; }
+}
+.pls-stories .pls-row{
+	display:flex;
+	gap:16px;
+	overflow-x:auto;
+	padding:8px 2px 14px;
+	scrollbar-width:none;
+	-ms-overflow-style:none;
+	cursor:grab;
+}
+.pls-stories .pls-row::-webkit-scrollbar{ display:none; height:0; }
+.pls-stories .pls-row.pls-dragging{
+	cursor:grabbing;
+	user-select:none;
+}
+
+.pls-bubble{
+	flex:0 0 auto;
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+	cursor:pointer;
+	outline:none;
+	touch-action:manipulation;
+	-webkit-tap-highlight-color:transparent;
+	-webkit-touch-callout:none;
+	-webkit-user-select:none;
+	-moz-user-select:none;
+	user-select:none;
+}
+.pls-bubble-title{
+	font-size: var(--pls-title-font-size, 12.5px);
+	max-width:var(--pls-size);
+	text-align:center;
+	white-space:normal;
+	word-break:break-word;
+	line-height:1.35;
+	margin-top: var(--pls-title-spacing, 8px);
+}
+/* ساختار پایه رینگ/بابل — عمداً بر مبنای position:absolute + inset (نه flex/درصد تودرتو)
+   چون در برخی قالب‌های وردپرس، chain درصدی داخل flex به‌درستی رندر نمی‌شود. */
+.pls-bubble-ring{
+	position:relative;
+	width:var(--pls-size); height:var(--pls-size);
+	box-sizing:border-box;
+}
+.pls-bubble-gap{
+	position:absolute; inset:0;
+	box-sizing:border-box;
+}
+.pls-bubble-img{
+	position:absolute; top:0; left:0; width:100%; height:100%;
+	object-fit:cover; object-position:center;
+	background-size:cover; background-position:center; /* برای حالت fallback (بدون کاور) که هنوز یک div ساده است */
+	background-color:#ddd;
+	display:block;
+	max-width:none; /* جلوگیری از تداخل با max-width:100% سراسری تم/المنتور روی img */
+	opacity:0;
+	transition:opacity .35s ease;
+}
+.pls-bubble-img.pls-loaded{
+	opacity:1;
+}
+.pls-bubble-img:not(.pls-loaded){
+	animation:pls-skeleton-pulse 1.1s ease-in-out infinite;
+}
+@keyframes pls-skeleton-pulse{
+	0%, 100% { background-color:#dcdcdc; }
+	50%      { background-color:#ececec; }
+}
+@media (prefers-reduced-motion: reduce){
+	.pls-bubble-img{ transition:none; }
+	.pls-bubble-img:not(.pls-loaded){ animation:none; }
+}
+
+/* ===========================================================
+   قالب‌های بصری — نسخه‌ی ریسپانسیو: هر قالب دو نسخه (موبایل/دسکتاپ) دارد
+   تا بشود قالب متفاوتی برای هر دستگاه انتخاب کرد (بدون تکرار در DOM).
+   =========================================================== */
+
+/* ---------- ۱) قالب اینستاگرام (رینگ گرادیانت/تک‌رنگ قابل تنظیم) ---------- */
+@media (max-width:767.98px){
+	[data-style-mobile="instagram"] .pls-bubble-ring{
+		border-radius:50%;
+	}
+	[data-style-mobile="instagram"][data-ring-type="gradient"] .pls-bubble-ring{
+		background:conic-gradient(from 45deg, var(--pls-ring-g1), var(--pls-ring-g2), var(--pls-ring-g3), var(--pls-ring-g1));
+	}
+	[data-style-mobile="instagram"][data-ring-type="solid"] .pls-bubble-ring{
+		background: var(--pls-ring-solid);
+	}
+	[data-style-mobile="instagram"] .pls-bubble-gap{
+		inset: var(--pls-ring-thickness);
+		border-radius:50%;
+		background:var(--pls-ring-gap-color);
+	}
+	[data-style-mobile="instagram"] .pls-bubble-img{
+		top: var(--pls-ring-gap); left: var(--pls-ring-gap);
+		width: calc(100% - (var(--pls-ring-gap) * 2));
+		height: calc(100% - (var(--pls-ring-gap) * 2));
+		border-radius:50%;
+	}
+}
+@media (min-width:768px){
+	[data-style-desktop="instagram"] .pls-bubble-ring{
+		border-radius:50%;
+	}
+	[data-style-desktop="instagram"][data-ring-type="gradient"] .pls-bubble-ring{
+		background:conic-gradient(from 45deg, var(--pls-ring-g1), var(--pls-ring-g2), var(--pls-ring-g3), var(--pls-ring-g1));
+	}
+	[data-style-desktop="instagram"][data-ring-type="solid"] .pls-bubble-ring{
+		background: var(--pls-ring-solid);
+	}
+	[data-style-desktop="instagram"] .pls-bubble-gap{
+		inset: var(--pls-ring-thickness);
+		border-radius:50%;
+		background:var(--pls-ring-gap-color);
+	}
+	[data-style-desktop="instagram"] .pls-bubble-img{
+		top: var(--pls-ring-gap); left: var(--pls-ring-gap);
+		width: calc(100% - (var(--pls-ring-gap) * 2));
+		height: calc(100% - (var(--pls-ring-gap) * 2));
+		border-radius:50%;
+	}
+}
+
+/* ---------- ۲) قالب مینیمال ---------- */
+@media (max-width:767.98px){
+	[data-style-mobile="minimal"] .pls-bubble-ring{
+		border-radius:50%;
+		background:transparent;
+		border:1.5px solid #d8d8d8;
+	}
+	[data-style-mobile="minimal"] .pls-bubble-gap{
+		inset:2px;
+		border-radius:50%;
+		background:#fff;
+	}
+	[data-style-mobile="minimal"] .pls-bubble-img{
+		top:3px; left:3px; width:calc(100% - 6px); height:calc(100% - 6px);
+		border-radius:50%;
+	}
+}
+@media (min-width:768px){
+	[data-style-desktop="minimal"] .pls-bubble-ring{
+		border-radius:50%;
+		background:transparent;
+		border:1.5px solid #d8d8d8;
+	}
+	[data-style-desktop="minimal"] .pls-bubble-gap{
+		inset:2px;
+		border-radius:50%;
+		background:#fff;
+	}
+	[data-style-desktop="minimal"] .pls-bubble-img{
+		top:3px; left:3px; width:calc(100% - 6px); height:calc(100% - 6px);
+		border-radius:50%;
+	}
+}
+
+/* ---------- ۳) قالب کارت شیشه‌ای (Glassmorphism) ---------- */
+@media (max-width:767.98px){
+	[data-style-mobile="glass"] .pls-bubble-ring{
+		height:calc(var(--pls-size) * 1.28);
+		border-radius:20px; overflow:hidden;
+		background:rgba(255,255,255,.08);
+		border:1px solid rgba(255,255,255,.35);
+		backdrop-filter: blur(6px);
+		box-shadow:0 8px 24px rgba(0,0,0,.12);
+	}
+	[data-style-mobile="glass"] .pls-bubble-gap{
+		inset:0;
+	}
+	[data-style-mobile="glass"] .pls-bubble-img{
+		top:0; left:0; width:100%; height:100%; border-radius:20px;
+	}
+	[data-style-mobile="glass"] .pls-bubble-ring::after{
+		content:''; position:absolute; top:0; left:0; width:100%; height:100%; border-radius:20px;
+		background:linear-gradient(180deg, transparent 45%, rgba(0,0,0,.55) 100%);
+		pointer-events:none;
+	}
+	[data-style-mobile="glass"] .pls-bubble-title{
+		position:relative; margin-top:-30px; z-index:2; color:#fff; font-weight:600;
+	}
+}
+@media (min-width:768px){
+	[data-style-desktop="glass"] .pls-bubble-ring{
+		height:calc(var(--pls-size) * 1.28);
+		border-radius:20px; overflow:hidden;
+		background:rgba(255,255,255,.08);
+		border:1px solid rgba(255,255,255,.35);
+		backdrop-filter: blur(6px);
+		box-shadow:0 8px 24px rgba(0,0,0,.12);
+	}
+	[data-style-desktop="glass"] .pls-bubble-gap{
+		inset:0;
+	}
+	[data-style-desktop="glass"] .pls-bubble-img{
+		top:0; left:0; width:100%; height:100%; border-radius:20px;
+	}
+	[data-style-desktop="glass"] .pls-bubble-ring::after{
+		content:''; position:absolute; top:0; left:0; width:100%; height:100%; border-radius:20px;
+		background:linear-gradient(180deg, transparent 45%, rgba(0,0,0,.55) 100%);
+		pointer-events:none;
+	}
+	[data-style-desktop="glass"] .pls-bubble-title{
+		position:relative; margin-top:-30px; z-index:2; color:#fff; font-weight:600;
+	}
+}
+
+/* ---------- ۴) قالب نئون ---------- */
+@media (max-width:767.98px){
+	[data-style-mobile="neon"] .pls-bubble-ring{
+		border-radius:22px;
+		background:#0f1013;
+		box-shadow: 0 0 0 1px var(--pls-accent), 0 0 16px 2px var(--pls-accent);
+	}
+	[data-style-mobile="neon"] .pls-bubble-gap{
+		inset:3px; border-radius:18px; background:#0f1013;
+	}
+	[data-style-mobile="neon"] .pls-bubble-img{
+		top:5px; left:5px; width:calc(100% - 10px); height:calc(100% - 10px); border-radius:16px;
+	}
+	[data-style-mobile="neon"] .pls-bubble-title{
+		color:var(--pls-accent); font-weight:700;
+	}
+}
+@media (min-width:768px){
+	[data-style-desktop="neon"] .pls-bubble-ring{
+		border-radius:22px;
+		background:#0f1013;
+		box-shadow: 0 0 0 1px var(--pls-accent), 0 0 16px 2px var(--pls-accent);
+	}
+	[data-style-desktop="neon"] .pls-bubble-gap{
+		inset:3px; border-radius:18px; background:#0f1013;
+	}
+	[data-style-desktop="neon"] .pls-bubble-img{
+		top:5px; left:5px; width:calc(100% - 10px); height:calc(100% - 10px); border-radius:16px;
+	}
+	[data-style-desktop="neon"] .pls-bubble-title{
+		color:var(--pls-accent); font-weight:700;
+	}
+}
+
+/* ---------- ۵) قالب مربعی مدرن (ردیف تامنیل) ---------- */
+@media (max-width:767.98px){
+	[data-style-mobile="square"] .pls-bubble-ring{
+		border-radius:14px; overflow:hidden;
+		box-shadow:0 1px 6px rgba(0,0,0,.15);
+	}
+	[data-style-mobile="square"] .pls-bubble-gap{
+		inset:0;
+	}
+	[data-style-mobile="square"] .pls-bubble-img{
+		top:0; left:0; width:100%; height:100%; border-radius:14px;
+	}
+	[data-style-mobile="square"] .pls-bubble-ring::before{
+		content:''; position:absolute; top:6px; left:6px; z-index:2;
+		width:8px; height:8px; border-radius:50%; background:var(--pls-accent);
+		box-shadow:0 0 0 2px rgba(255,255,255,.85);
+	}
+}
+@media (min-width:768px){
+	[data-style-desktop="square"] .pls-bubble-ring{
+		border-radius:14px; overflow:hidden;
+		box-shadow:0 1px 6px rgba(0,0,0,.15);
+	}
+	[data-style-desktop="square"] .pls-bubble-gap{
+		inset:0;
+	}
+	[data-style-desktop="square"] .pls-bubble-img{
+		top:0; left:0; width:100%; height:100%; border-radius:14px;
+	}
+	[data-style-desktop="square"] .pls-bubble-ring::before{
+		content:''; position:absolute; top:6px; left:6px; z-index:2;
+		width:8px; height:8px; border-radius:50%; background:var(--pls-accent);
+		box-shadow:0 0 0 2px rgba(255,255,255,.85);
+	}
+}
+
+/* ---------- ۶) قالب لیستی (مستطیل: عنوان راست، بابل چپ — بابل از همون استایل رینگ اینستاگرام استفاده می‌کند) ---------- */
+@media (max-width:767.98px){
+	[data-style-mobile="list"] .pls-bubble{
+		flex-direction:row-reverse; align-items:center;
+			width:var(--pls-list-width, 220px);
+			height:var(--pls-list-height, 64px);
+			border:1px solid var(--pls-list-border-color, rgba(0,0,0,.15));
+			background:var(--pls-list-bg, #ffffff);
+			border-radius:var(--pls-list-radius, 12px);
+			padding-top:0; padding-bottom:0;
+			padding-right:var(--pls-list-padding-right, 14px);
+			padding-left:var(--pls-list-padding-left, 14px);
+			box-sizing:border-box;
+			gap: var(--pls-title-spacing, 10px);
+	}
+	[data-style-mobile="list"] .pls-bubble-ring{
+		width:var(--pls-list-avatar-size, 44px);
+			height:var(--pls-list-avatar-size, 44px);
+			flex:0 0 auto;
+			border-radius:50%;
+	}
+	[data-style-mobile="list"][data-ring-type="gradient"] .pls-bubble-ring{
+		background:conic-gradient(from 45deg, var(--pls-ring-g1), var(--pls-ring-g2), var(--pls-ring-g3), var(--pls-ring-g1));
+	}
+	[data-style-mobile="list"][data-ring-type="solid"] .pls-bubble-ring{
+		background: var(--pls-ring-solid);
+	}
+	[data-style-mobile="list"] .pls-bubble-gap{
+		inset: var(--pls-ring-thickness);
+			border-radius:50%;
+			background:var(--pls-ring-gap-color);
+	}
+	[data-style-mobile="list"] .pls-bubble-img{
+		top: var(--pls-ring-gap); left: var(--pls-ring-gap);
+		width: calc(100% - (var(--pls-ring-gap) * 2));
+		height: calc(100% - (var(--pls-ring-gap) * 2));
+		border-radius:50%;
+	}
+	[data-style-mobile="list"] .pls-bubble-title{
+		margin-top:0;
+			max-width:none; text-align:right;
+			flex:1 1 auto; min-width:0;
+			display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+			overflow:hidden;
+	}
+}
+@media (min-width:768px){
+	[data-style-desktop="list"] .pls-bubble{
+		flex-direction:row-reverse; align-items:center;
+			width:var(--pls-list-width, 220px);
+			height:var(--pls-list-height, 64px);
+			border:1px solid var(--pls-list-border-color, rgba(0,0,0,.15));
+			background:var(--pls-list-bg, #ffffff);
+			border-radius:var(--pls-list-radius, 12px);
+			padding-top:0; padding-bottom:0;
+			padding-right:var(--pls-list-padding-right, 14px);
+			padding-left:var(--pls-list-padding-left, 14px);
+			box-sizing:border-box;
+			gap: var(--pls-title-spacing, 10px);
+	}
+	[data-style-desktop="list"] .pls-bubble-ring{
+		width:var(--pls-list-avatar-size, 44px);
+			height:var(--pls-list-avatar-size, 44px);
+			flex:0 0 auto;
+			border-radius:50%;
+	}
+	[data-style-desktop="list"][data-ring-type="gradient"] .pls-bubble-ring{
+		background:conic-gradient(from 45deg, var(--pls-ring-g1), var(--pls-ring-g2), var(--pls-ring-g3), var(--pls-ring-g1));
+	}
+	[data-style-desktop="list"][data-ring-type="solid"] .pls-bubble-ring{
+		background: var(--pls-ring-solid);
+	}
+	[data-style-desktop="list"] .pls-bubble-gap{
+		inset: var(--pls-ring-thickness);
+			border-radius:50%;
+			background:var(--pls-ring-gap-color);
+	}
+	[data-style-desktop="list"] .pls-bubble-img{
+		top: var(--pls-ring-gap); left: var(--pls-ring-gap);
+		width: calc(100% - (var(--pls-ring-gap) * 2));
+		height: calc(100% - (var(--pls-ring-gap) * 2));
+		border-radius:50%;
+	}
+	[data-style-desktop="list"] .pls-bubble-title{
+		margin-top:0;
+			max-width:none; text-align:right;
+			flex:1 1 auto; min-width:0;
+			display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+			overflow:hidden;
+	}
+}
+
+/* ===========================================================
+   ویوئر تمام‌صفحه استوری
+   =========================================================== */
+.pls-viewer-overlay{
+	position:fixed; inset:0; z-index:99999;
+	background:rgba(12,12,14,.86);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	display:flex; align-items:center; justify-content:center;
+	direction:rtl;
+	overflow:hidden;
+	-webkit-touch-callout:none;
+	-webkit-user-select:none;
+	-moz-user-select:none;
+	user-select:none;
+}
+@media (min-width:768px){
+	.pls-viewer-overlay{ gap:24px; }
+}
+
+/* frame: فقط اندازه/موقعیت را مشخص می‌کند و overflow را نمی‌بُرد،
+   تا فلش‌های سوییچ بتوانند بیرون از قاب ویدیو (روی stage نه) دیده شوند */
+.pls-viewer-frame{
+	position:relative;
+	width:100%; max-width:420px; height:100%; max-height:100vh;
+	z-index:2;
+}
+@media (min-width:768px){
+	.pls-viewer-frame{ width:auto; max-height:92vh; aspect-ratio:9/16; }
+}
+
+.pls-viewer-stage{
+	position:relative;
+	width:100%; height:100%;
+	background:#000;
+	overflow:hidden;
+	border-radius:0;
+	-webkit-touch-callout:none;
+	-webkit-user-select:none;
+	-moz-user-select:none;
+	user-select:none;
+	touch-action:none;
+}
+@media (min-width:768px){
+	.pls-viewer-stage{ border-radius:14px; }
+}
+
+.pls-progress{
+	position:absolute; top:10px; right:10px; left:10px; z-index:5;
+	display:flex; gap:4px;
+}
+.pls-progress-seg{
+	flex:1; height:3px; background:rgba(255,255,255,.35); border-radius:3px; overflow:hidden;
+}
+.pls-progress-fill{
+	height:100%; width:0%; background:#fff; border-radius:3px;
+}
+.pls-progress-seg.done .pls-progress-fill{ width:100%; }
+
+.pls-viewer-head{
+	position:absolute; top:22px; right:14px; left:14px; z-index:5;
+	display:flex; align-items:center; justify-content:space-between; color:#fff;
+}
+.pls-viewer-head .pls-title{ font-size:13px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+.pls-viewer-close, .pls-viewer-mute{
+	background:rgba(0,0,0,.35); border:none; color:#fff; width:32px; height:32px;
+	border-radius:50%; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+
+.pls-viewer-media{ width:100%; height:100%; position:relative; background:#000; }
+.pls-viewer-media img, .pls-viewer-media video{
+	width:100%; height:100%; object-fit:cover; background:#000;
+	-webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+	pointer-events:none; /* تا لمس/نگه‌داشتن روی خود مدیا به منوی ذخیره گوشی نرود؛ ناوبری از طریق nav-zone انجام می‌شود */
+}
+.pls-viewer-media.pls-anim-next img, .pls-viewer-media.pls-anim-next video{ animation: plsSlideFromRight .28s ease-out; }
+.pls-viewer-media.pls-anim-prev img, .pls-viewer-media.pls-anim-prev video{ animation: plsSlideFromLeft .28s ease-out; }
+@keyframes plsSlideFromRight{
+	from{ opacity:0; transform: translateX(24px) scale(1.02); }
+	to{ opacity:1; transform: translateX(0) scale(1); }
+}
+@keyframes plsSlideFromLeft{
+	from{ opacity:0; transform: translateX(-24px) scale(1.02); }
+	to{ opacity:1; transform: translateX(0) scale(1); }
+}
+
+.pls-nav-zone{
+	position:absolute; top:0; bottom:0; width:34%; z-index:4; cursor:pointer;
+}
+.pls-nav-zone.prev{ right:0; }
+.pls-nav-zone.next{ left:0; }
+
+/* فلش‌های نمایشی چپ/راست — عضو frame هستند نه stage، پس overflow:hidden کراپشون نمی‌کند.
+   روی موبایل نزدیک لبه‌ی خودِ قاب می‌مانند؛ روی دسکتاپ کاملاً بیرون از قاب ویدیو قرار می‌گیرند. */
+.pls-arrow{
+	position:absolute; top:50%; transform:translateY(-50%); z-index:6;
+	width:38px; height:38px; border-radius:50%;
+	border:1.5px solid rgba(255,255,255,.5);
+	background: var(--pls-accent, #FF7A3D); /* fallback */
+	background: color-mix(in srgb, var(--pls-accent, #FF7A3D) 62%, rgba(0,0,0,.55));
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+	box-shadow:0 3px 12px rgba(0,0,0,.35);
+	color:#fff; font-size:18px; font-weight:700;
+	display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.pls-arrow.pls-arrow-prev{ right:10px; }
+.pls-arrow.pls-arrow-next{ left:10px; }
+.pls-arrow[hidden]{ display:none; }
+.pls-arrow.is-disabled{ opacity:.25; pointer-events:none; }
+
+@media (min-width:768px){
+	.pls-arrow.pls-arrow-prev{ right:-50px; }
+	.pls-arrow.pls-arrow-next{ left:-50px; }
+}
+
+/* سایه‌ی پیوسته: از زیر دکمه تا بالای کپشن را می‌پوشاند (یک لایه‌ی واحد، نه دو تکه جدا) */
+.pls-viewer-scrim{
+	position:absolute; right:0; left:0; bottom:0; height:45%; z-index:3;
+	pointer-events:none;
+	background:linear-gradient(180deg, transparent, rgba(0,0,0,.55) 55%, rgba(0,0,0,.85) 100%);
+}
+
+/* کپشن — کل متن همیشه کامل نمایش داده می‌شود (بدون سه‌نقطه)؛ به‌جای بریده‌شدن، به بالا رشد می‌کند */
+.pls-viewer-caption{
+	position:absolute; bottom:86px; right:16px; left:16px; z-index:5;
+	max-width:100%;
+	color:#fff; font-size:13.5px; line-height:1.5;
+	text-shadow:0 1px 3px rgba(0,0,0,.6);
+	white-space:normal;
+	word-break:break-word;
+	box-sizing:border-box;
+}
+.pls-viewer-cta{
+	position:absolute; bottom:18px; right:16px; left:16px; z-index:5;
+	display:flex; justify-content:center;
+	box-sizing:border-box;
+}
+.pls-viewer-cta a{
+	background: rgba(25,25,28,.55);
+	backdrop-filter: blur(14px) saturate(160%);
+	-webkit-backdrop-filter: blur(14px) saturate(160%);
+	border:1px solid rgba(255,255,255,.22);
+	box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+	color:#fff; font-weight:600; font-size:13px;
+	display:inline-flex; align-items:center; gap:6px;
+	padding:11px 22px; border-radius:100px; text-decoration:none;
+	max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.pls-cta-icon{ font-size:13px; line-height:1; }
+
+/* نوار زمان پایین (جدا از نوار سگمنت بالا) */
+.pls-timebar{
+	position:absolute; bottom:0; right:0; left:0; z-index:5;
+	height:4px;
+}
+.pls-timebar-track{ width:100%; height:100%; background:rgba(255,255,255,.25); }
+.pls-timebar-fill{ height:100%; width:0%; background:#fff; }
+
+.pls-viewer-loading{
+	position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+	color:#fff; font-size:13px; z-index:3;
+}

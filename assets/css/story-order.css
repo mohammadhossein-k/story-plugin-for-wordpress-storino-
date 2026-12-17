@@ -1,0 +1,70 @@
+.elementor-control-type-pls-story-order .elementor-control-field {
+	flex-wrap: wrap;
+}
+
+.elementor-control-type-pls-story-order .pls-story-order {
+	width: 100%;
+	margin-block-start: 8px;
+}
+
+.pls-story-order-list:not(:empty) {
+	margin-block-start: 8px;
+}
+
+.pls-story-order-list > li {
+	display: flex;
+	align-items: center;
+	margin-block-end: 4px;
+	border: 1px solid var(--e-a-border-color, #d5d8dc);
+	border-radius: 3px;
+	background: var(--e-a-bg-default, #fff);
+}
+
+.pls-story-order-list > .pls-story-order-placeholder {
+	border-style: dashed;
+	background: transparent;
+}
+
+.pls-story-order-title {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding-block: 5px;
+}
+
+.pls-story-order-list button {
+	flex: 0 0 30px;
+	min-height: 30px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+}
+
+.pls-story-order-list .pls-story-order-handle {
+	flex: 0 0 auto;
+	margin-inline: 4px 6px;
+	padding-inline: 6px;
+	border: 1px solid var(--e-a-border-color, #d5d8dc);
+	border-radius: 3px;
+	background: var(--e-a-bg-hover, #f1f2f3);
+	font: inherit;
+	font-size: 11px;
+	white-space: nowrap;
+	cursor: grab;
+}
+
+.pls-story-order-empty {
+	margin-block-start: 8px;
+}
+
+.pls-story-order-empty[hidden] {
+	display: none;
+}
+
+.pls-story-order-handle:active {
+	cursor: grabbing;
+}
+
+.pls-story-order-remove {
+	cursor: pointer;
+}
